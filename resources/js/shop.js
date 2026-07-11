@@ -1,9 +1,9 @@
 // Shop Page JavaScript
 
-// ─── Cart State ───────────────────────────────────────────────────────────────
+//  Cart State 
 const cart = {}; // { productId: { name, price, qty } }
 
-// ─── Utility ──────────────────────────────────────────────────────────────────
+//  Utility 
 function formatCurrency(value) {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -12,7 +12,7 @@ function formatCurrency(value) {
   }).format(value);
 }
 
-// ─── Product Card ─────────────────────────────────────────────────────────────
+//  Product Card 
 function createProductCard(product) {
   return `
     <div class="product-card bg-surface-container-lowest rounded-xl overflow-hidden group transition-all duration-300 hover:shadow-[0_12px_32px_rgba(25,28,27,0.06)] flex flex-col"
@@ -27,9 +27,7 @@ function createProductCard(product) {
              alt="${product.name_product}"
              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
              onerror="this.src='/assets/pictures/produk.jpg'" />
-        <div class="absolute top-4 left-4">
-          <span class="bg-secondary text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">${product.category || 'Produk'}</span>
-        </div>
+        <span class="bg-secondary hidden">${product.category || 'Produk'}</span>
       </div>
       <div class="p-4 flex flex-col flex-1">
         <div class="flex justify-between items-start mb-1">
@@ -63,7 +61,7 @@ function createProductCard(product) {
   `;
 }
 
-// ─── Load Products ────────────────────────────────────────────────────────────
+//  Load Products 
 async function loadShopProducts() {
   const loadingSpinner    = document.getElementById('loadingSpinner');
   const emptyState        = document.getElementById('emptyState');
@@ -94,7 +92,7 @@ async function loadShopProducts() {
   }
 }
 
-// ─── Category Filter ──────────────────────────────────────────────────────────
+//  Category Filter 
 function buildCategoryFilter(products) {
   const filterEl   = document.getElementById('categoryFilter');
   const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
@@ -141,7 +139,7 @@ function setupCategoryHandlers() {
   badges[0]?.click();
 }
 
-// ─── Quantity Handlers ────────────────────────────────────────────────────────
+//  Quantity Handlers 
 function setupQuantityHandlers() {
   document.querySelectorAll('.quantity-selector').forEach(selector => {
     const minus   = selector.querySelector('.qty-minus');
@@ -168,7 +166,7 @@ function setupQuantityHandlers() {
   });
 }
 
-// ─── Add to Cart Handlers ─────────────────────────────────────────────────────
+//  Add to Cart Handlers 
 function setupAddToCartHandlers() {
   document.querySelectorAll('.add-to-cart').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -201,7 +199,7 @@ function setupAddToCartHandlers() {
   });
 }
 
-// ─── Floating Cart ────────────────────────────────────────────────────────────
+//  Floating Cart 
 function updateFloatingCart() {
   const floatingCart = document.getElementById('floatingCart');
   const cartBadge    = document.getElementById('cartBadge');
@@ -229,7 +227,7 @@ function goToCheckout() {
 // Expose ke global scope agar onclick="goToCheckout()" di blade bisa memanggil
 window.goToCheckout = goToCheckout;
 
-// ─── Toast ────────────────────────────────────────────────────────────────────
+//  Toast 
 let toastTimeout;
 function showToast(message) {
   const toast   = document.getElementById('toast');
@@ -241,7 +239,7 @@ function showToast(message) {
   toastTimeout = setTimeout(() => toast.classList.add('hidden'), 2500);
 }
 
-// ─── Search Handler ───────────────────────────────────────────────────────────
+//  Search Handler 
 function setupSearchHandler() {
   const searchInput = document.getElementById('searchInput');
   if (!searchInput) return;
@@ -267,7 +265,7 @@ function setupSearchHandler() {
   });
 }
 
-// ─── Init ─────────────────────────────────────────────────────────────────────
+//  Init 
 document.addEventListener('DOMContentLoaded', () => {
   if (!document.getElementById('productsContainer')) return;
   loadShopProducts();
