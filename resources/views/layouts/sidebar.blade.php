@@ -48,7 +48,7 @@
         width: 50px;
         height: 50px;
         background: green-700;
-        border-radius: 10px;
+        border-radius: 6px;
         display: flex;
         align-items: center;
         justify-content: center;

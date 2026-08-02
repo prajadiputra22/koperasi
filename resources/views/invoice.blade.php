@@ -436,10 +436,6 @@
                     <td class="t-label">Total Keseluruhan</td>
                     <td class="t-value">Rp {{ number_format($totalAmount, 2, ',', '.') }}</td>
                 </tr>
-                <tr>
-                    <td class="t-label">Saldo</td>
-                    <td class="t-value">Rp {{ number_format($saldo, 2, ',', '.') }}</td>
-                </tr>
             </table>
         </div>
     </div>
