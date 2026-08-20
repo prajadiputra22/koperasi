@@ -93,29 +93,9 @@
                             @error('stock')
                                 <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
                             @enderror
-
-                            {{-- Tambah Stok --}}
-                            <div class="mt-3 flex items-center gap-3">
-                                <div class="relative flex-1">
-                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-teal-600">+</span>
-                                    <input id="addStockInput" type="number" min="1"
-                                        placeholder="Jumlah tambahan"
-                                        class="w-full bg-surface-container-low border-none rounded-lg py-3 pl-7 pr-4 focus:ring-2 focus:ring-primary-container text-on-surface text-sm" />
-                                </div>
-                                <button type="button" id="addStockBtn"
-                                    class="flex items-center gap-1.5 px-4 py-3 rounded-lg bg-teal-700 text-white text-sm font-bold hover:bg-teal-800 active:scale-95 transition-all whitespace-nowrap">
-                                    <span class="material-symbols-outlined text-base">add_circle</span>
-                                    Tambah
-                                </button>
-                                <button type="button" id="cancelStockBtn"
-                                    class="hidden flex items-center gap-1.5 px-4 py-3 rounded-lg bg-surface-container-high text-on-surface-variant text-sm font-bold hover:bg-red-50 hover:text-red-600 active:scale-95 transition-all whitespace-nowrap">
-                                    <span class="material-symbols-outlined text-base">undo</span>
-                                    Batalkan
-                                </button>
-                            </div>
-                            <p id="stockHint" class="text-xs text-on-surface-variant mt-2 hidden">
-                                <span class="material-symbols-outlined align-middle text-teal-600" style="font-size:13px">info</span>
-                                Stok akan menjadi <strong id="stockPreview" class="text-teal-700"></strong>
+                            <p class="text-xs text-on-surface-variant mt-2">
+                                <span class="material-symbols-outlined align-middle" style="font-size:13px">info</span>
+                                Stok diperbarui otomatis melalui proses restock di halaman Prediksi.
                             </p>
                         </div>
 
@@ -220,7 +200,6 @@
             units: {!! json_encode($units) !!},
             currentUnitId: {{ $product->unit_id ?? 'null' }},
             currentUnitName: "{{ addslashes($product->unit->name_unit ?? '') }}",
-            originalStock: {{ $product->stock }},
         };
     </script>
 @endsection

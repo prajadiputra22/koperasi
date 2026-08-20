@@ -67,6 +67,7 @@ Route::middleware(['auth'])->group(function () {
     // Prediction
     Route::get('/prediction', [PredictionController::class, 'index'])->name('prediction');
     Route::post('/prediction/predict', [PredictionController::class, 'predict'])->name('prediction.predict');
+    Route::post('/prediction/restock/start', [PredictionController::class, 'startRestock'])->name('prediction.restock.start');
 
     Route::prefix('api')->group(function () {
         Route::get('/get_orders', [OrderController::class, 'getOrders'])->name('api.orders');

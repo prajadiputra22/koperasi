@@ -6,12 +6,18 @@ use App\Models\Product;
 use App\Models\Category;
 use App\Models\Unit;
 use App\Models\Prediction;
+use App\Services\RestockService;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
+    public function __construct(protected RestockService $restockService) {}
+
     public function index()
     {
+        // Sinkronkan dulu: kalau ada restock yang sudah lewat lead time, tambahkan stoknya
+        $this->restockService->checkAndCompleteRestocks();
+
         $products = Product::with('category', 'unit')
             ->orderBy('name_product', 'asc')
             ->get()

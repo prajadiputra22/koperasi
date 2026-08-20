@@ -1,9 +1,17 @@
-
 document.addEventListener("DOMContentLoaded", () => {
-    if (!document.getElementById("btn-predict")) return;
-    document
-        .getElementById("btn-predict")
-        .addEventListener("click", handlePrediction);
+    if (document.getElementById("btn-predict")) {
+        document
+            .getElementById("btn-predict")
+            .addEventListener("click", handlePrediction);
+    }
+
+    const tableBody = document.getElementById("history-table-body");
+    if (tableBody) {
+        tableBody.addEventListener("click", (e) => {
+            const btn = e.target.closest(".btn-restock");
+            if (btn) handleRestockClick(btn);
+        });
+    }
 });
 
 async function handlePrediction() {
@@ -53,6 +61,52 @@ async function handlePrediction() {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Restock: mulai proses restock saat tombol diklik                  */
+/* ------------------------------------------------------------------ */
+async function handleRestockClick(btn) {
+    const productId = btn.dataset.productId;
+
+    btn.disabled = true;
+    btn.innerHTML =
+        `<span class="w-2 h-2 rounded-full bg-white animate-pulse inline-block"></span>Memulai...`;
+
+    try {
+        const response = await fetch(RESTOCK_START_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-TOKEN": CSRF_TOKEN,
+                Accept: "application/json",
+            },
+            body: JSON.stringify({ product_id: productId }),
+        });
+
+        const json = await response.json();
+
+        if (!response.ok || !json.success) {
+            alert(json.message || "Gagal memulai restock.");
+            resetRestockButton(btn);
+            return;
+        }
+
+        // Ganti tombol jadi status "Proses"
+        btn.outerHTML =
+            `<button type="button" disabled ` +
+            `class="history-action inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-100 text-blue-700 cursor-not-allowed">` +
+            `<span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse inline-block"></span>Proses</button>`;
+    } catch (error) {
+        alert("Gagal terhubung ke server: " + error.message);
+        resetRestockButton(btn);
+    }
+}
+
+function resetRestockButton(btn) {
+    btn.disabled = false;
+    btn.innerHTML =
+        `<span class="material-symbols-outlined text-sm">local_shipping</span>Restock`;
+}
+
+/* ------------------------------------------------------------------ */
 /*  Update baris tabel riwayat secara langsung setelah prediksi sukses */
 /* ------------------------------------------------------------------ */
 function updateHistoryRow(data) {
@@ -63,11 +117,11 @@ function updateHistoryRow(data) {
     const rop          = data.rop;
     const safetyStock  = data.rekomendasi_stok;
     const isAman       = currentStock >= rop;
+    const leadTime     = data.lead_time ?? 7;
 
-    // Safety Stock 
+    // Safety Stock
     const ssEl = row.querySelector(".history-safety-stock");
     if (ssEl) ssEl.textContent = safetyStock;
-
 
     // Stok ROP
     const ropEl = row.querySelector(".history-rop");
@@ -87,6 +141,25 @@ function updateHistoryRow(data) {
         }
     }
 
+    // Jumlah Harus Distock
+    const jumlahEl = row.querySelector(".history-jumlah-restock");
+    if (jumlahEl) {
+        const jumlah = Math.max(0, safetyStock - currentStock);
+        if (jumlah > 0) {
+            jumlahEl.outerHTML =
+                `<span class="history-jumlah-restock font-bold text-amber-700">${jumlah}</span>` +
+                `<span class="text-xs text-on-surface-variant ml-1">unit</span>`;
+        } else {
+            jumlahEl.outerHTML = `<span class="history-jumlah-restock text-outline-variant font-medium">-</span>`;
+        }
+    }
+
+    // Tanggal Restock Selesai (reset karena prediksi baru)
+    const tglSelesaiEl = row.querySelector(".history-tanggal-selesai");
+    if (tglSelesaiEl) {
+        tglSelesaiEl.outerHTML = `<span class="history-tanggal-selesai text-outline-variant font-medium">-</span>`;
+    }
+
     // Status
     const statusEl = row.querySelector(".history-status");
     if (statusEl) {
@@ -98,6 +171,19 @@ function updateHistoryRow(data) {
             statusEl.outerHTML =
                 `<span class="history-status inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">` +
                 `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block"></span>Perlu Restock</span>`;
+        }
+    }
+
+    // Action (reset ke tombol Restock kalau perlu, atau '-')
+    const actionEl = row.querySelector(".history-action");
+    if (actionEl) {
+        if (!isAman) {
+            actionEl.outerHTML =
+                `<button type="button" data-product-id="${data.product_id}" data-lead-time="${leadTime}" ` +
+                `class="history-action btn-restock inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 text-white hover:bg-amber-600 active:scale-95 transition-all">` +
+                `<span class="material-symbols-outlined text-sm">local_shipping</span>Restock</button>`;
+        } else {
+            actionEl.outerHTML = `<span class="history-action text-outline-variant font-medium">-</span>`;
         }
     }
 

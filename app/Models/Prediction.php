@@ -12,11 +12,18 @@ class Prediction extends Model
         'rop',
         'tanggal_prediksi',
         'mape',
+        'lead_time',
+        'restock_status',
+        'jumlah_restock',
+        'tanggal_mulai_restock',
+        'tanggal_selesai_restock',
     ];
 
     protected $casts = [
-        'tanggal_prediksi' => 'date',
-        'mape'             => 'float',
+        'tanggal_prediksi'        => 'date',
+        'mape'                    => 'float',
+        'tanggal_mulai_restock'   => 'date',
+        'tanggal_selesai_restock' => 'date',
     ];
 
     public function product()

@@ -174,11 +174,17 @@
                                     Stok</th>
                                 <th class="text-center px-5 py-4 font-semibold text-xs uppercase tracking-wider">Stok
                                     Tersedia</th>
+                                <th class="text-center px-5 py-4 font-semibold text-xs uppercase tracking-wider">Jumlah
+                                    Harus Distock</th>
                                 <th class="text-center px-5 py-4 font-semibold text-xs uppercase tracking-wider">Stok ROP
                                 </th>
                                 <th class="text-center px-5 py-4 font-semibold text-xs uppercase tracking-wider">Tanggal
                                     Prediksi</th>
                                 <th class="text-center px-5 py-4 font-semibold text-xs uppercase tracking-wider">Status</th>
+                                <th class="text-center px-5 py-4 font-semibold text-xs uppercase tracking-wider">Tanggal
+                                    Restock Selesai</th>
+                                <th class="text-center px-5 py-4 font-semibold text-xs uppercase tracking-wider">Action
+                                </th>
                             </tr>
                         </thead>
                         <tbody id="history-table-body" class="divide-y divide-outline-variant/10">
@@ -186,6 +192,9 @@
                                 @php
                                     $hasPrediction = $row['safety_stock'] !== null;
                                     $isAman = $hasPrediction && $row['stock'] >= $row['rop'];
+                                    $jumlahRestock = $hasPrediction
+                                        ? max(0, $row['safety_stock'] - $row['stock'])
+                                        : null;
                                 @endphp
                                 <tr class="hover:bg-surface-container-low transition-colors duration-150"
                                     id="history-row-{{ $row['product_id'] }}" data-product-id="{{ $row['product_id'] }}">
@@ -197,7 +206,7 @@
                                         </div>
                                     </td>
 
-                                    {{-- Safety Stock --}}
+                                    {{-- Rekomendasi Stok --}}
                                     <td class="px-5 py-4 text-center">
                                         @if ($hasPrediction)
                                             <span
@@ -212,6 +221,17 @@
                                     <td class="px-5 py-4 text-center">
                                         <span class="history-stock font-bold text-on-surface">{{ $row['stock'] }}</span>
                                         <span class="text-xs text-on-surface-variant ml-1">unit</span>
+                                    </td>
+
+                                    {{-- Jumlah Harus Distock --}}
+                                    <td class="px-5 py-4 text-center">
+                                        @if ($hasPrediction && $jumlahRestock > 0)
+                                            <span
+                                                class="history-jumlah-restock font-bold text-amber-700">{{ $jumlahRestock }}</span>
+                                            <span class="text-xs text-on-surface-variant ml-1">unit</span>
+                                        @else
+                                            <span class="history-jumlah-restock text-outline-variant font-medium">-</span>
+                                        @endif
                                     </td>
 
                                     {{-- Stok ROP --}}
@@ -259,6 +279,40 @@
                                         @endif
                                     </td>
 
+                                    {{-- Tanggal Restock Selesai --}}
+                                    <td class="px-5 py-4 text-center">
+                                        @if ($row['tanggal_selesai_restock'])
+                                            <span class="history-tanggal-selesai text-xs text-on-surface-variant">
+                                                {{ \Carbon\Carbon::parse($row['tanggal_selesai_restock'])->translatedFormat('d F Y') }}
+                                            </span>
+                                        @else
+                                            <span class="history-tanggal-selesai text-outline-variant font-medium">-</span>
+                                        @endif
+                                    </td>
+
+                                    {{-- Action --}}
+                                    <td class="px-5 py-4 text-center">
+                                        @if (!$hasPrediction)
+                                            <span class="history-action text-outline-variant font-medium">-</span>
+                                        @elseif ($row['restock_status'] === 'proses')
+                                            <button type="button" disabled
+                                                class="history-action inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-100 text-blue-700 cursor-not-allowed">
+                                                <span
+                                                    class="w-2 h-2 rounded-full bg-blue-500 animate-pulse inline-block"></span>
+                                                Proses
+                                            </button>
+                                        @elseif (!$isAman)
+                                            <button type="button" data-product-id="{{ $row['product_id'] }}"
+                                                data-lead-time="{{ $row['lead_time'] ?? 7 }}"
+                                                class="history-action btn-restock inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 text-white hover:bg-amber-600 active:scale-95 transition-all">
+                                                <span class="material-symbols-outlined text-sm">local_shipping</span>
+                                                Restock
+                                            </button>
+                                        @else
+                                            <span class="history-action text-outline-variant font-medium">-</span>
+                                        @endif
+                                    </td>
+
                                 </tr>
                             @endforeach
                         </tbody>
@@ -274,10 +328,9 @@
             </div>
         </div>
 
-    </div>
-
-    <script>
-        const PREDICT_URL = "{{ route('prediction.predict') }}";
-        const CSRF_TOKEN = "{{ csrf_token() }}";
-    </script>
+        <script>
+            const PREDICT_URL = "{{ route('prediction.predict') }}";
+            const RESTOCK_START_URL = "{{ route('prediction.restock.start') }}";
+            const CSRF_TOKEN = "{{ csrf_token() }}";
+        </script>
 @endsection
