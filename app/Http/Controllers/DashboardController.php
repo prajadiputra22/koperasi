@@ -77,7 +77,7 @@ class DashboardController extends Controller
         $revenueChange  = $this->percentChange($prevRevenue, $revenue);
         $customerChange = $this->percentChange($prevCustomers, $totalCustomers);
 
-        // Notifikasi ROP — gunakan product->stock langsung (konsisten dengan tabel prediksi & gudang)
+        // Notifikasi ROP 
         $restockAlerts = Prediction::with('product')
             ->whereNotNull('rop')
             ->whereHas('product', fn($q) => $q->where('is_active', true))

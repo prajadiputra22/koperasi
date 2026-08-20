@@ -15,13 +15,13 @@ class OrderController extends Controller
         return view('order');
     }
 
-    // ── Web: tampilkan halaman detail (blade view) ─────────────────────────────
+    // Web: tampilkan halaman detail (blade view
     public function show($order_id)
     {
         return view('detail_transaction', ['order_id' => $order_id]);
     }
 
-    // ── API: kembalikan JSON detail transaksi ──────────────────────────────────
+    // API: kembalikan JSON detail transaks
     public function getOrderDetail($order_id)
     {
         $transactions = Transaction::with('product')
@@ -39,7 +39,7 @@ class OrderController extends Controller
         ]);
     }
 
-    // ── API: return transactions grouped by num_factur ─────────────────────────
+    // API: return transactions grouped by num_factur
     public function getOrders(Request $request)
     {
         $status = $request->input('status', 'all');
@@ -108,7 +108,6 @@ class OrderController extends Controller
         }
 
         DB::transaction(function () use ($transactions, $order_id, $request) {
-            // Jika dibatalkan, kembalikan stok setiap produk
             if ($request->status === 'cancelled') {
                 foreach ($transactions as $trx) {
                     if ($trx->id_products && $trx->total_item) {
@@ -132,7 +131,7 @@ class OrderController extends Controller
         ]);
     }
 
-    // ── Web: cetak faktur (PDF) untuk satu nomor faktur ─────────────────────────
+    // Web: cetak faktur
     public function printInvoice($order_id)
     {
         $items = Transaction::with('product.unit')

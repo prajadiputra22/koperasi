@@ -20,13 +20,11 @@ class PredictionController extends Controller
             ->orderBy('name_product', 'asc')
             ->get();
 
-        // Ambil semua prediksi terakhir per produk (sudah pakai updateOrCreate, jadi 1 per produk)
         $predictions = Prediction::with('product')
             ->whereHas('product', fn($q) => $q->where('is_active', true))
             ->get()
             ->keyBy('product_id');
 
-        // Gabungkan: semua produk aktif + data prediksi jika ada
         $historyRows = $products->map(function ($product) use ($predictions) {
             $pred = $predictions->get($product->id);
 
