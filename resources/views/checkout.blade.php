@@ -169,8 +169,8 @@
                                         style="font-variation-settings: 'FILL' 1">check_circle</span>
                                 </div>
                                 <div class="text-right flex-shrink-0">
-                                    <p class="font-bold text-on-surface text-sm tracking-wide">2020 1395 70</p>
-                                    <p class="text-[11px] text-on-surface-variant">a.n. NANDANG</p>
+                                    <p class="font-bold text-on-surface text-sm tracking-wide">1122 3344 55</p>
+                                    <p class="text-[11px] text-on-surface-variant">PEMBAYARAN 1</p>
                                 </div>
                             </label>
 
@@ -186,8 +186,8 @@
                                         style="font-variation-settings: 'FILL' 1">check_circle</span>
                                 </div>
                                 <div class="text-right flex-shrink-0">
-                                    <p class="font-bold text-on-surface text-sm tracking-wide">4411 0100 4012 507</p>
-                                    <p class="text-[11px] text-on-surface-variant">a.n. ASEP SHOLAHUDIN</p>
+                                    <p class="font-bold text-on-surface text-sm tracking-wide">1111 2222 3333 4444</p>
+                                    <p class="text-[11px] text-on-surface-variant">PEMBAYARAN 2</p>
                                 </div>
                             </label>
 
@@ -203,8 +203,8 @@
                                         style="font-variation-settings: 'FILL' 1">check_circle</span>
                                 </div>
                                 <div class="text-right flex-shrink-0">
-                                    <p class="font-bold text-on-surface text-sm tracking-wide">377 0291 479</p>
-                                    <p class="text-[11px] text-on-surface-variant">a.n. LILI JULIANSYAH</p>
+                                    <p class="font-bold text-on-surface text-sm tracking-wide">111 222 333</p>
+                                    <p class="text-[11px] text-on-surface-variant">PEMBAYARAN 3</p>
                                 </div>
                             </label>
                         </div>
@@ -446,12 +446,10 @@
                         el.classList.remove('text-on-surface-variant');
                     });
 
-                    // Show/hide bank list based on selected method
                     toggleBankOptions(card.dataset.value === 'transfer');
                 });
             });
 
-            // Sync bank list visibility with initially checked method (e.g. after validation error)
             const checkedCard = document.querySelector('.payment-card input:checked')?.closest('.payment-card');
             toggleBankOptions(checkedCard?.dataset.value === 'transfer');
         }
